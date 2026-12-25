@@ -4,14 +4,13 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
-import java.util.Calendar
 
 class BudgetDatabaseHelper(context: Context) :
     SQLiteOpenHelper(context, DATABASE_NAME, null, DATABASE_VERSION) {
 
     companion object {
         private const val DATABASE_NAME = "rcw_budget_tracker.db"
-        private const val DATABASE_VERSION = 1
+        private const val DATABASE_VERSION = 2
 
         const val TABLE_TRANSACTIONS = "transactions"
         const val COL_TX_ID = "id"
@@ -68,41 +67,12 @@ class BudgetDatabaseHelper(context: Context) :
             """.trimIndent()
         )
         db.execSQL("CREATE INDEX idx_plan_date ON $TABLE_PLANS($COL_PLAN_DATE ASC)")
-
-        seedInitialData(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         db.execSQL("DROP TABLE IF EXISTS $TABLE_TRANSACTIONS")
         db.execSQL("DROP TABLE IF EXISTS $TABLE_PLANS")
         onCreate(db)
-    }
-
-    private fun seedInitialData(db: SQLiteDatabase) {
-        val sampleTransactions = buildSampleTransactions()
-        sampleTransactions.forEach { tx ->
-            db.insertWithOnConflict(TABLE_TRANSACTIONS, null, tx.toContentValues(), SQLiteDatabase.CONFLICT_REPLACE)
-        }
-        val samplePlans = buildSamplePlans()
-        samplePlans.forEach { plan ->
-            db.insertWithOnConflict(TABLE_PLANS, null, plan.toContentValues(), SQLiteDatabase.CONFLICT_REPLACE)
-        }
-    }
-
-    fun seedDemoDataIfEmpty() {
-        val db = writableDatabase
-        db.beginTransaction()
-        try {
-            buildSampleTransactions().forEach {
-                db.insertWithOnConflict(TABLE_TRANSACTIONS, null, it.toContentValues(), SQLiteDatabase.CONFLICT_REPLACE)
-            }
-            buildSamplePlans().forEach {
-                db.insertWithOnConflict(TABLE_PLANS, null, it.toContentValues(), SQLiteDatabase.CONFLICT_REPLACE)
-            }
-            db.setTransactionSuccessful()
-        } finally {
-            db.endTransaction()
-        }
     }
 
     fun clearAllData() {
@@ -231,127 +201,4 @@ class BudgetDatabaseHelper(context: Context) :
         put(COL_PLAN_NOTE, note)
         put(COL_PLAN_COMPLETED, if (isCompleted) 1 else 0)
     }
-
-    private fun daysOffset(days: Int): Long {
-        return Calendar.getInstance().apply {
-            add(Calendar.DAY_OF_YEAR, days)
-            set(Calendar.HOUR_OF_DAY, 12)
-            set(Calendar.MINUTE, 0)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
-        }.timeInMillis
-    }
-
-    private fun buildSampleTransactions(): List<TransactionItem> = listOf(
-        TransactionItem(
-            id = "sample_tx_1",
-            title = "Monthly Salary",
-            amount = 55000.0,
-            type = TransactionType.INCOME,
-            category = "Salary",
-            dateMillis = daysOffset(-18),
-            note = "Primary income deposit"
-        ),
-        TransactionItem(
-            id = "sample_tx_2",
-            title = "UI Freelance Project",
-            amount = 14500.0,
-            type = TransactionType.INCOME,
-            category = "Freelance",
-            dateMillis = daysOffset(-8),
-            note = "Client milestone payment"
-        ),
-        TransactionItem(
-            id = "sample_tx_3",
-            title = "House Rent",
-            amount = 16000.0,
-            type = TransactionType.EXPENSE,
-            category = "Rent & Home",
-            dateMillis = daysOffset(-16),
-            note = "Apartment monthly rent"
-        ),
-        TransactionItem(
-            id = "sample_tx_4",
-            title = "Monthly Groceries",
-            amount = 6400.0,
-            type = TransactionType.EXPENSE,
-            category = "Food",
-            dateMillis = daysOffset(-10),
-            note = "Rice, vegetables, cooking essentials"
-        ),
-        TransactionItem(
-            id = "sample_tx_5",
-            title = "Electricity & Internet",
-            amount = 2950.0,
-            type = TransactionType.EXPENSE,
-            category = "Bills & Utilities",
-            dateMillis = daysOffset(-5),
-            note = "DESCO + broadband bill"
-        ),
-        TransactionItem(
-            id = "sample_tx_6",
-            title = "Office Commute",
-            amount = 1850.0,
-            type = TransactionType.EXPENSE,
-            category = "Transport",
-            dateMillis = daysOffset(-2),
-            note = "Metro & ride share"
-        ),
-        TransactionItem(
-            id = "sample_tx_7",
-            title = "Family Dinner",
-            amount = 2200.0,
-            type = TransactionType.EXPENSE,
-            category = "Food",
-            dateMillis = daysOffset(0),
-            note = "Weekend dinner outing"
-        )
-    )
-
-    private fun buildSamplePlans(): List<PlannedExpense> = listOf(
-        PlannedExpense(
-            id = "sample_plan_1",
-            title = "Next Month Rent",
-            targetAmount = 16000.0,
-            savedAmount = 12000.0,
-            category = "Rent & Home",
-            targetDateMillis = daysOffset(10),
-            priority = PlanPriority.HIGH,
-            recurrence = PlanRecurrence.MONTHLY,
-            note = "Keep reserved before the 5th"
-        ),
-        PlannedExpense(
-            id = "sample_plan_2",
-            title = "Health Checkup",
-            targetAmount = 5000.0,
-            savedAmount = 2500.0,
-            category = "Health",
-            targetDateMillis = daysOffset(18),
-            priority = PlanPriority.MEDIUM,
-            recurrence = PlanRecurrence.YEARLY,
-            note = "Routine annual checkup"
-        ),
-        PlannedExpense(
-            id = "sample_plan_3",
-            title = "New Headphones",
-            targetAmount = 8500.0,
-            savedAmount = 3200.0,
-            category = "Shopping",
-            targetDateMillis = daysOffset(35),
-            priority = PlanPriority.LOW,
-            recurrence = PlanRecurrence.ONE_TIME,
-            note = "Wireless noise-canceling"
-        ),
-        PlannedExpense(
-            id = "sample_plan_4",
-            title = "Internet Renewal",
-            targetAmount = 1200.0,
-            savedAmount = 1200.0,
-            category = "Bills & Utilities",
-            targetDateMillis = daysOffset(4),
-            priority = PlanPriority.HIGH,
-            recurrence = PlanRecurrence.MONTHLY,
-            note = "Ready to pay"
-        )
-    )
 }

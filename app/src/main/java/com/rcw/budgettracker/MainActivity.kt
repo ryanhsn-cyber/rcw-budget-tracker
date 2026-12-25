@@ -186,10 +186,6 @@ fun RCWBudgetApp(viewModel: BudgetViewModel = viewModel()) {
                     uiState = uiState,
                     onUpdateCurrency = viewModel::updateCurrency,
                     onUpdateMonthlyLimit = viewModel::updateMonthlyBudgetLimit,
-                    onLoadDemoData = {
-                        viewModel.loadDemoData()
-                        scope.launch { snackbarHostState.showSnackbar("Demo data loaded") }
-                    },
                     onClearAllData = {
                         viewModel.clearAllData()
                         scope.launch { snackbarHostState.showSnackbar("All data cleared") }

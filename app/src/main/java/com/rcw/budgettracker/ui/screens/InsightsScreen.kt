@@ -66,7 +66,6 @@ fun InsightsScreen(
     uiState: BudgetUiState,
     onUpdateCurrency: (String) -> Unit,
     onUpdateMonthlyLimit: (Double) -> Unit,
-    onLoadDemoData: () -> Unit,
     onClearAllData: () -> Unit
 ) {
     val currency = uiState.settings.currencyCode
@@ -125,7 +124,11 @@ fun InsightsScreen(
                         Column {
                             Text("Monthly Spending Cap", style = MaterialTheme.typography.titleMedium)
                             Text(
-                                text = "${Formatters.formatMoney(uiState.monthExpense, currency)} of ${Formatters.formatMoney(budgetLimit, currency)}",
+                                text = if (budgetLimit > 0.0) {
+                                    "${Formatters.formatMoney(uiState.monthExpense, currency)} of ${Formatters.formatMoney(budgetLimit, currency)}"
+                                } else {
+                                    "Not set yet — tap edit to set a monthly limit"
+                                },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -135,26 +138,28 @@ fun InsightsScreen(
                         }
                     }
 
-                    LinearProgressIndicator(
-                        progress = { spentRatio.coerceIn(0f, 1f) },
-                        color = barColor,
-                        trackColor = MaterialTheme.colorScheme.surfaceVariant,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(10.dp)
-                            .clip(RoundedCornerShape(999.dp))
-                    )
+                    if (budgetLimit > 0.0) {
+                        LinearProgressIndicator(
+                            progress = { spentRatio.coerceIn(0f, 1f) },
+                            color = barColor,
+                            trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(10.dp)
+                                .clip(RoundedCornerShape(999.dp))
+                        )
 
-                    val remaining = budgetLimit - uiState.monthExpense
-                    Text(
-                        text = if (remaining >= 0) {
-                            "${Formatters.formatMoney(remaining, currency)} remaining this month"
-                        } else {
-                            "Over budget by ${Formatters.formatMoney(-remaining, currency)}"
-                        },
-                        style = MaterialTheme.typography.labelMedium,
-                        color = barColor
-                    )
+                        val remaining = budgetLimit - uiState.monthExpense
+                        Text(
+                            text = if (remaining >= 0) {
+                                "${Formatters.formatMoney(remaining, currency)} remaining this month"
+                            } else {
+                                "Over budget by ${Formatters.formatMoney(-remaining, currency)}"
+                            },
+                            style = MaterialTheme.typography.labelMedium,
+                            color = barColor
+                        )
+                    }
                 }
             }
         }
@@ -325,21 +330,12 @@ fun InsightsScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text("Data Management", style = MaterialTheme.typography.titleMedium)
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        OutlinedButton(
-                            onClick = onLoadDemoData,
-                            shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Text("Load Demo")
-                        }
-                        OutlinedButton(
-                            onClick = { showClearConfirm = true },
-                            shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Text("Clear All", color = ExpenseRed)
-                        }
+                    OutlinedButton(
+                        onClick = { showClearConfirm = true },
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Clear All Data", color = ExpenseRed)
                     }
                     Text(
                         text = "Package: com.rcw.budgettracker • All data stored locally on device.",

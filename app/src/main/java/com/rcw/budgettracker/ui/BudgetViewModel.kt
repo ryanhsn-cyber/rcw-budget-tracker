@@ -197,12 +197,6 @@ class BudgetViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    fun loadDemoData() {
-        viewModelScope.launch {
-            repository.loadDemoData()
-        }
-    }
-
     fun clearAllData() {
         viewModelScope.launch {
             repository.clearAllData()

@@ -107,5 +107,5 @@ data class PlannedExpense(
 
 data class BudgetSettings(
     val currencyCode: String = "BDT",
-    val monthlyBudgetLimit: Double = 45000.0
+    val monthlyBudgetLimit: Double = 0.0
 )

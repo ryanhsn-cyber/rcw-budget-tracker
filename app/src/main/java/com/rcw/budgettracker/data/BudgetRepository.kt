@@ -115,12 +115,6 @@ class BudgetRepository(context: Context) {
         _settings.value = loadSettings()
     }
 
-    suspend fun loadDemoData() = withContext(Dispatchers.IO) {
-        dbHelper.seedDemoDataIfEmpty()
-        _transactions.value = dbHelper.getAllTransactions()
-        _plans.value = dbHelper.getAllPlans()
-    }
-
     suspend fun clearAllData() = withContext(Dispatchers.IO) {
         dbHelper.clearAllData()
         _transactions.value = emptyList()
@@ -129,7 +123,7 @@ class BudgetRepository(context: Context) {
 
     private fun loadSettings(): BudgetSettings {
         val code = prefs.getString(KEY_CURRENCY, "BDT") ?: "BDT"
-        val limit = prefs.getFloat(KEY_MONTHLY_LIMIT, 45000f).toDouble()
+        val limit = prefs.getFloat(KEY_MONTHLY_LIMIT, 0f).toDouble()
         return BudgetSettings(currencyCode = code, monthlyBudgetLimit = limit)
     }
 
